@@ -24,7 +24,7 @@
     const { data } = await A.db.auth.getSession();
     if (!data.session) { location.replace('../'); return null; }
     A.db.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') location.replace('../'); });
-    document.body.hidden = false;
+    document.body.classList.remove('boot');
     return data.session.user;
   };
 })();

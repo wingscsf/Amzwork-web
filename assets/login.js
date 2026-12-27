@@ -2,7 +2,7 @@
   const { $, db, say, human } = window.APP;
   const { data } = await db.auth.getSession();
   if (data.session) { location.replace('./tool/'); return; }
-  document.body.hidden = false;
+  document.body.classList.remove('boot');
   let up = false;
   const mode = v => {
     up = v;
