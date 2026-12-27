@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https:; connect-src https://ffxvisnknqsiwpoeywqx.supabase.co https://csf-tools-123.oss-cn-hongkong.aliyuncs.com; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>工具 · 关键词作战室</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body hidden>
+<header class="top"><b>关键词作战室</b><span class="grow"></span><span class="muted" id="who"></span><button type="button" id="logout">退出登录</button></header>
+<main class="page">
+  <section class="card">
+    <h2>新建任务</h2>
+    <form id="form" class="submit-form" novalidate>
+      <div><label for="asin">ASIN</label><input id="asin" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="B0 开头，10 位"></div>
+      <div><label for="country">站点</label><select id="country"><option value="">请选择</option><option value="US">美国</option><option value="CA">加拿大</option><option value="MX">墨西哥</option><option value="BR">巴西</option><option value="UK">英国</option><option value="DE">德国</option><option value="FR">法国</option><option value="IT">意大利</option><option value="ES">西班牙</option><option value="JP">日本</option></select></div>
+      <div class="file"><label for="file">搜索词报告</label><input id="file" type="file" accept=".xlsx,.csv"></div>
+      <button class="primary" id="submit" type="submit">提交</button>
+    </form>
+    <p class="hint">上传亚马逊后台"商品推广 - 搜索词报告"，.xlsx 或 .csv，不超过 <span id="max"></span>MB。站点要和报表一致。</p>
+    <p class="msg" id="msg" role="status" hidden></p>
+  </section>
+  <section class="card">
+    <div class="row"><h2>我的任务</h2><span class="grow"></span><span class="muted" id="updated"></span><button type="button" id="refresh">刷新</button></div>
+    <div class="table-wrap"><table class="tasks"><thead><tr><th>提交时间</th><th>ASIN</th><th>站点</th><th>状态</th><th>报告</th></tr></thead><tbody id="list"></tbody></table></div>
+    <p class="empty muted" id="empty" hidden>还没有任务，从上面提交第一个。</p>
+    <button type="button" id="more" hidden>加载更多</button>
+  </section>
+</main>
+<script src="../assets/supabase.js"></script>
+<script src="../assets/config.js"></script>
+<script src="../assets/common.js"></script>
+<script src="../assets/tool.js"></script>
+</body>
+</html>

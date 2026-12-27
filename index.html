@@ -1,11 +1,36 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>建设中</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https:; connect-src https://ffxvisnknqsiwpoeywqx.supabase.co https://csf-tools-123.oss-cn-hongkong.aliyuncs.com; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>登录 · 关键词作战室</title>
+<link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./assets/style.css">
 </head>
-<body>
-  <p>建设中</p>
+<body class="login" hidden>
+<main class="card login-card">
+  <h1>关键词作战室</h1>
+  <p class="muted">输入 ASIN、上传广告报表，生成关键词作战总表</p>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-in" aria-selected="true">登录</button>
+    <button type="button" role="tab" id="tab-up" aria-selected="false">注册</button>
+  </div>
+  <form id="form" novalidate>
+    <label for="email">邮箱</label>
+    <input id="email" type="email" autocomplete="email" required>
+    <label for="password">密码</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <p class="hint" id="pw-hint" hidden>至少 6 位</p>
+    <p class="msg" id="msg" role="alert" hidden></p>
+    <button class="primary" id="submit" type="submit">登录</button>
+  </form>
+</main>
+<script src="./assets/supabase.js"></script>
+<script src="./assets/config.js"></script>
+<script src="./assets/common.js"></script>
+<script src="./assets/login.js"></script>
 </body>
 </html>
