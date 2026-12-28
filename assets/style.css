@@ -21,13 +21,13 @@ button:disabled{opacity:.55;cursor:default}
 .tabs{display:flex;margin-top:20px;border-bottom:1px solid #dfe2e8}.tabs button{flex:1;justify-content:center;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:#5f6673}.tabs button[aria-selected=true]{border-color:#111318;color:#16181d;font-weight:600}
 .top{display:flex;align-items:center;gap:14px;height:58px;padding:0 24px;background:#fff;border-bottom:1px solid #dfe2e8}.top b{font-size:17px;white-space:nowrap}.top .muted{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .page{display:grid;gap:18px;max-width:1080px;margin:0 auto;padding:24px}.page>*{min-width:0}
-.submit-form{display:grid;grid-template-columns:200px 150px minmax(0,1fr) auto;gap:14px;align-items:end;margin-top:14px}
+.submit-form{display:grid;grid-template-columns:180px 130px 140px minmax(0,1fr) auto;gap:14px;align-items:end;margin-top:14px}
 .table-wrap{overflow-x:auto}.tasks{width:100%;min-width:640px;border-collapse:collapse}.tasks th{padding:8px 10px;text-align:left;font-size:13px;color:#5f6673;border-bottom:1px solid #dfe2e8}.tasks td{padding:12px 10px;border-bottom:1px solid #eceef2;vertical-align:top}
 .tasks td:nth-child(1),.tasks td:nth-child(3){white-space:nowrap}.tasks td:nth-child(2){font-variant-numeric:tabular-nums;font-weight:600}
 .chip{display:inline-block;padding:1px 10px;border-radius:10px;font-size:13px;font-weight:600;background:#eef0f4;color:#444b57}.chip.run{background:#e4edfd;color:#174ea6}.chip.done{background:#e3f6ee;color:#0a6b4a}.chip.fail{background:#fde8e8;color:#9c1c12}
 .why{margin-top:4px;color:#9c1c12;font-size:13px;overflow-wrap:anywhere}.empty{padding:18px 0;text-align:center}#more{margin-top:12px}
 .report{display:flex;flex-direction:column;height:100dvh}.report .top{flex:none}.report iframe{flex:1;width:100%;border:0}.state{margin:60px auto;padding:0 20px;max-width:560px;text-align:center}
-@media(max-width:760px){.page{padding:14px;gap:14px}.card{padding:16px}.top{padding:0 14px;gap:10px}.submit-form{grid-template-columns:1fr 1fr}.submit-form .file,.submit-form button{grid-column:1/-1}.report .top b{display:none}}
+@media(max-width:760px){.page{padding:14px;gap:14px}.card{padding:16px}.top{padding:0 14px;gap:10px}.submit-form{grid-template-columns:1fr 1fr}.submit-form>:first-child,.submit-form .file,.submit-form button{grid-column:1/-1}.report .top b{display:none}}
 @media(max-width:760px){.tasks{min-width:0}.tasks thead{display:none}.tasks tr{display:grid;grid-template-columns:auto auto 1fr auto;grid-template-areas:"asin site . rep" "time time . rep" "stat stat stat stat";gap:2px 10px;align-items:center;padding:12px 0;border-bottom:1px solid #eceef2}.tasks td{padding:0;border:0}.tasks td:nth-child(1){grid-area:time;font-size:13px;color:#5f6673}.tasks td:nth-child(2){grid-area:asin}.tasks td:nth-child(3){grid-area:site}.tasks td:nth-child(4){grid-area:stat;margin-top:4px}.tasks td:nth-child(5){grid-area:rep}}
 /* 脚本没加载完之前只显示这句，避免网络抖动时一片空白 */
 body.boot>*{display:none!important}body.boot::before{content:"正在加载… 如果一直停在这里，请刷新页面";margin:auto;padding:40px 20px;display:block;text-align:center;color:#5f6673}

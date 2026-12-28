@@ -5,9 +5,10 @@
   $('logout').onclick = async () => { await db.auth.signOut({ scope: 'local' }); location.replace('../'); };
 
   // ---- 提交 ----
-  const asin = $('asin'), country = $('country'), file = $('file'), btn = $('submit'), msg = $('msg');
+  const asin = $('asin'), country = $('country'), be = $('breakeven'), file = $('file'), btn = $('submit'), msg = $('msg');
   const bad = (el, text) => { el.setAttribute('aria-invalid', 'true'); say(msg, text); el.focus(); return false; };
   const asinError = v => /^B0[A-Z0-9]{8}$/.test(v) ? '' : 'ASIN 要 10 位、以 B0 开头，只有字母和数字';
+  const beError = v => /^\d{1,3}(\.\d)?$/.test(v) && Number(v) > 0 && Number(v) <= 100 ? '' : '保本 ACOS 填 0.1 到 100 之间的数字，最多一位小数，例如 30';
   const fileError = f => {
     if (!f) return '请选择搜索词报告';
     if (!/\.(xlsx|csv)$/i.test(f.name)) return '只支持 .xlsx 或 .csv 文件';
@@ -16,6 +17,7 @@
   };
   asin.oninput = () => { asin.value = asin.value.toUpperCase().replace(/\s/g, ''); asin.removeAttribute('aria-invalid'); if (asin.value.length >= 10) { const e = asinError(asin.value); if (e) asin.setAttribute('aria-invalid', 'true'); say(msg, e); } else say(msg, ''); };
   country.onchange = () => { country.removeAttribute('aria-invalid'); say(msg, ''); };
+  be.oninput = () => { be.value = be.value.replace(/[%％\s]/g, '').replace('。', '.'); be.removeAttribute('aria-invalid'); say(msg, ''); };
   file.onchange = () => { const e = file.files[0] ? fileError(file.files[0]) : ''; e ? file.setAttribute('aria-invalid', 'true') : file.removeAttribute('aria-invalid'); say(msg, e); };
   let busy = false;
   $('form').onsubmit = async ev => {
@@ -23,6 +25,7 @@
     const a = asin.value.trim().toUpperCase(), f = file.files[0];
     if (asinError(a)) return bad(asin, asinError(a));
     if (!country.value) return bad(country, '请选择站点');
+    if (beError(be.value)) return bad(be, beError(be.value));
     if (fileError(f)) return bad(file, fileError(f));
     busy = true; btn.disabled = true; btn.textContent = '上传中…'; say(msg, '正在上传报表，请不要关闭页面', 'info');
     try {
@@ -30,7 +33,7 @@
       const id = crypto.randomUUID(), ext = f.name.split('.').pop().toLowerCase(), path = `${user.id}/${id}.${ext}`;
       const up = await db.storage.from(bucket).upload(path, f, { upsert: false, contentType: ext === 'csv' ? 'text/csv' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       if (up.error) throw up.error;
-      const ins = await db.from('tasks').insert({ id, user_id: user.id, asin: a, country: country.value, report_file_path: path, status: '待处理' });
+      const ins = await db.from('tasks').insert({ id, user_id: user.id, asin: a, country: country.value, breakeven_acos: Number(be.value), report_file_path: path, status: '待处理' });
       if (ins.error) throw ins.error;
       $('form').reset();
       say(msg, `提交成功：${a}。200 个词一般 10 分钟左右出报告，可以关掉页面，回来再看。`, 'ok');
