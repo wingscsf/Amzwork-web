@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <title>工具 · 关键词作战室</title>
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/style.css?v=2">
+<link rel="stylesheet" href="../assets/style.css?v=3">
 </head>
 <body class="boot">
 <header class="top"><b>关键词作战室</b><span class="grow"></span><span class="muted" id="who"></span><button type="button" id="logout">退出登录</button></header>
@@ -16,14 +16,19 @@
   <section class="card">
     <h2>新建任务</h2>
     <form id="form" class="submit-form" novalidate>
-      <div><label for="asin">ASIN</label><input id="asin" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="B0 开头，10 位"></div>
+      <div class="asins"><label for="asin">ASIN</label>
+        <div id="asin-rows"><div class="asin-row"><span class="who">自己</span><input id="asin" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="B0 开头，10 位"></div></div>
+        <button type="button" id="add-rival">添加竞对</button>
+      </div>
       <div><label for="country">站点</label><select id="country"><option value="">请选择</option><option value="US">美国</option><option value="CA">加拿大</option><option value="MX">墨西哥</option><option value="BR">巴西</option><option value="UK">英国</option><option value="DE">德国</option><option value="FR">法国</option><option value="IT">意大利</option><option value="ES">西班牙</option><option value="JP">日本</option></select></div>
       <div><label for="breakeven">保本 ACOS（%）</label><input id="breakeven" type="text" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="例如 30"></div>
+      <div><label for="core">核心关键词（选填）</label><input id="core" type="text" maxlength="100" autocomplete="off" spellcheck="false" placeholder="例如 led strip lights"></div>
       <div class="file"><label for="file">搜索词报告</label><input id="file" type="file" accept=".xlsx,.csv"></div>
       <button class="primary" id="submit" type="submit">提交</button>
     </form>
     <p class="hint">上传亚马逊后台"商品推广 - 搜索词报告"，.xlsx 或 .csv，不超过 <span id="max"></span>MB。站点要和报表一致。</p>
     <p class="hint">保本 ACOS：这个产品不亏钱能承受的最高 ACOS，等于（售价 − 成本 − 佣金 − 运费等，不含广告费）÷ 售价。报告按它判断投放词留不留。</p>
+    <p class="hint">竞对选填：要做竞对对比就填 3 到 5 家，不填就不做。核心关键词用来查这类产品的常见特征，不填就用总表里流量第一的词。</p>
     <p class="msg" id="msg" role="status" hidden></p>
   </section>
   <section class="card">
@@ -36,6 +41,6 @@
 <script src="../assets/supabase.js"></script>
 <script src="../assets/config.js"></script>
 <script src="../assets/common.js"></script>
-<script src="../assets/tool.js?v=2"></script>
+<script src="../assets/tool.js?v=3"></script>
 </body>
 </html>

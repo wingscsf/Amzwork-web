@@ -19,23 +19,53 @@
   country.onchange = () => { country.removeAttribute('aria-invalid'); say(msg, ''); };
   be.oninput = () => { be.value = be.value.replace(/[%％\s]/g, '').replace('。', '.'); be.removeAttribute('aria-invalid'); say(msg, ''); };
   file.onchange = () => { const e = file.files[0] ? fileError(file.files[0]) : ''; e ? file.setAttribute('aria-invalid', 'true') : file.removeAttribute('aria-invalid'); say(msg, e); };
+  // ---- 竞对行：最多 5 家；一次粘贴多个 ASIN 会自动分行 ----
+  const MIN = 3, MAX = 5, rows = $('asin-rows'), add = $('add-rival'), core = $('core');
+  const rivals = () => [...rows.querySelectorAll('.rival')];
+  const count = () => { add.disabled = rivals().length >= MAX; add.textContent = rivals().length ? `添加竞对（${rivals().length}/${MAX}）` : '添加竞对'; };
+  const addRival = value => {
+    if (rivals().length >= MAX) return null;
+    const row = document.createElement('div'), who = document.createElement('span'), input = document.createElement('input'), del = document.createElement('button');
+    row.className = 'asin-row'; who.className = 'who'; who.textContent = '竞对';
+    Object.assign(input, { type: 'text', className: 'rival', maxLength: 12, autocomplete: 'off', spellcheck: false, placeholder: 'B0 开头，10 位', value: value || '' }); input.setAttribute('autocapitalize', 'characters'); input.setAttribute('aria-label', '竞对 ASIN');
+    del.type = 'button'; del.textContent = '移除'; del.onclick = () => { row.remove(); count(); say(msg, ''); };
+    input.oninput = () => { input.value = input.value.toUpperCase().replace(/\s/g, ''); input.removeAttribute('aria-invalid'); say(msg, ''); };
+    input.onpaste = ev => {
+      const list = (ev.clipboardData.getData('text').toUpperCase().match(/\bB0[A-Z0-9]{8}\b/g) || []); if (list.length < 2) return;
+      ev.preventDefault(); input.value = list[0]; for (const x of list.slice(1)) if (!addRival(x)) { say(msg, `竞对最多 ${MAX} 家，多出来的没有填`); break; }
+    };
+    row.append(who, input, del); rows.append(row); count(); return input;
+  };
+  add.onclick = () => addRival()?.focus();
+  // 返回 [出错的框, 提示]；没错返回 null
+  const rivalError = self => {
+    const used = rivals().filter(x => x.value.trim()), seen = new Set([self]);
+    for (const x of used) {
+      if (asinError(x.value)) return [x, '竞对的 ' + asinError(x.value)];
+      if (seen.has(x.value)) return [x, x.value === self ? '竞对里不能填自己的 ASIN' : `竞对重复了：${x.value}`];
+      seen.add(x.value);
+    }
+    return used.length && used.length < MIN ? [rivals().find(x => !x.value.trim()) || add, `竞对要填 ${MIN} 到 ${MAX} 家，现在是 ${used.length} 家；不做竞对对比就全部移除`] : null;
+  };
   let busy = false;
   $('form').onsubmit = async ev => {
     ev.preventDefault(); if (busy) return;
     const a = asin.value.trim().toUpperCase(), f = file.files[0];
     if (asinError(a)) return bad(asin, asinError(a));
+    const wrong = rivalError(a); if (wrong) return bad(...wrong);
     if (!country.value) return bad(country, '请选择站点');
     if (beError(be.value)) return bad(be, beError(be.value));
     if (fileError(f)) return bad(file, fileError(f));
+    const list = rivals().map(x => x.value.trim()).filter(Boolean), word = core.value.trim().replace(/\s+/g, ' ');
     busy = true; btn.disabled = true; btn.textContent = '上传中…'; say(msg, '正在上传报表，请不要关闭页面', 'info');
     try {
       // 顺序不能换：先传文件，传成功再登记任务。登记失败只留下一个没人处理的文件，无害
       const id = crypto.randomUUID(), ext = f.name.split('.').pop().toLowerCase(), path = `${user.id}/${id}.${ext}`;
       const up = await db.storage.from(bucket).upload(path, f, { upsert: false, contentType: ext === 'csv' ? 'text/csv' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       if (up.error) throw up.error;
-      const ins = await db.from('tasks').insert({ id, user_id: user.id, asin: a, country: country.value, breakeven_acos: Number(be.value), report_file_path: path, status: '待处理' });
+      const ins = await db.from('tasks').insert({ id, user_id: user.id, asin: a, country: country.value, breakeven_acos: Number(be.value), report_file_path: path, status: '待处理', ...(list.length ? { competitors: list } : {}), ...(word ? { core_keyword: word } : {}) });
       if (ins.error) throw ins.error;
-      $('form').reset();
+      $('form').reset(); rivals().forEach(x => x.parentNode.remove()); count();
       say(msg, `提交成功：${a}。200 个词一般 10 分钟左右出报告，可以关掉页面，回来再看。`, 'ok');
       await load();
     } catch (e) { say(msg, '没有提交成功：' + human(e)); }
