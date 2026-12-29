@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 报告自带交互脚本，隔离框会继承这里的规则，所以放行内联脚本；隔离框没有 allow-same-origin，碰不到登录信息 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src https://ffxvisnknqsiwpoeywqx.supabase.co https://csf-tools-123.oss-cn-hongkong.aliyuncs.com; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>报告 · 用户洞察</title>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../voc.css?v=1">
+</head>
+<body class="report boot">
+<header class="nav"><a class="btn small" href="../">← 返回用户洞察</a><b>用户洞察报告</b><span class="grow"></span><span class="who" id="info"></span></header>
+<p class="state" id="state" role="status">正在加载报告…</p>
+<iframe id="frame" title="用户洞察报告" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" hidden></iframe>
+<script src="../../assets/supabase.js"></script>
+<script src="../../assets/config.js"></script>
+<script src="../../assets/common.js"></script>
+<script src="report.js?v=1"></script>
+</body>
+</html>

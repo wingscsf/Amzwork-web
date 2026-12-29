@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://ffxvisnknqsiwpoeywqx.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>用户洞察</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="voc.css?v=1">
+</head>
+<body class="boot">
+<header class="nav"><a class="btn small" href="../tool/">← 工具页</a><b>用户洞察</b><span class="grow"></span><span class="who" id="who"></span><button class="btn small" type="button" id="logout">退出登录</button></header>
+<main class="page">
+  <h1>用户洞察</h1>
+  <p class="lead">输入 ASIN，从真实评论里找到产品、体验与增长的下一步。</p>
+  <form id="form" novalidate>
+    <div class="bar" id="bar">
+      <select id="country" aria-label="站点"><option value="US" selected>美国站</option><option value="CA">加拿大站</option><option value="MX">墨西哥站</option><option value="BR">巴西站</option><option value="UK">英国站</option><option value="DE">德国站</option><option value="FR">法国站</option><option value="IT">意大利站</option><option value="ES">西班牙站</option><option value="JP">日本站</option></select>
+      <div class="tags" id="tags"><input id="asin" type="text" aria-label="ASIN" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="输入 ASIN，按空格或回车添加"></div>
+      <span class="count" id="count">0/10</span>
+      <button class="btn primary" id="submit" type="submit">分析</button>
+    </div>
+    <div class="opts">
+      <fieldset><legend>每个 ASIN 的评论条数</legend><div class="seg">
+        <label><input type="radio" name="target" value="100"><span>100</span></label><label><input type="radio" name="target" value="200" checked><span>200</span></label><label><input type="radio" name="target" value="300"><span>300</span></label><label><input type="radio" name="target" value="500"><span>500</span></label>
+      </div></fieldset>
+      <fieldset><legend>评论范围</legend><div class="seg">
+        <label><input type="radio" name="scope" value="含变体" checked><span>含变体评论</span></label><label><input type="radio" name="scope" value="仅本ASIN"><span>仅本 ASIN</span></label>
+      </div></fieldset>
+      <p class="total" id="total" aria-live="polite"></p>
+    </div>
+    <p class="msg" id="msg" role="status" hidden></p>
+  </form>
+  <ul class="dims" aria-label="分析的八个维度"><li>功能价值</li><li>产品使用对象</li><li>体验价值</li><li>场景</li><li>保障价值</li><li>人群</li><li>购买动机</li><li>未满足需求</li></ul>
+  <div class="head"><h2>分析报告</h2><span class="grow"></span><span class="muted" id="updated"></span><button class="btn small" type="button" id="refresh">刷新</button></div>
+  <div class="cards" id="list"></div>
+  <p class="empty" id="empty" hidden>还没有任务，从上面添加 ASIN 开始第一个。</p>
+  <button class="btn small" type="button" id="more" hidden>加载更多</button>
+</main>
+<script src="../assets/supabase.js"></script>
+<script src="../assets/config.js"></script>
+<script src="../assets/common.js"></script>
+<script src="index.js?v=1"></script>
+</body>
+</html>
