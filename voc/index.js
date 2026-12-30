@@ -1,14 +1,16 @@
 (async function () {
   const { $, db, human, guard, siteName } = window.APP;
   const user = await guard(); if (!user) return;
-  $('who').textContent = user.email;
+  $('who').textContent = $('who-full').textContent = user.email; $('avatar').textContent = (user.email || '?')[0].toUpperCase();
+  document.addEventListener('click', ev => { if (!$('acct').contains(ev.target)) $('acct').open = false; });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') $('acct').open = false; });
   $('logout').onclick = async () => { await db.auth.signOut({ scope: 'local' }); location.replace('../'); };
 
   const el = (tag, text, cls) => { const x = document.createElement(tag); if (text !== undefined) x.textContent = text; if (cls) x.className = cls; return x; };
-  const say = (text, kind) => { const m = $('msg'); m.textContent = text || ''; m.className = 'msg' + (kind ? ' ' + kind : ''); m.hidden = !text; };
+  const say = (text, kind, id = 'msg') => { const m = $(id); m.textContent = text || ''; m.className = 'msg' + (kind ? ' ' + kind : ''); m.hidden = !text; };
 
   // ---- ASIN 输入：空格、回车、粘贴多个都会拆成标签 ----
-  const MAX = 10, input = $('asin'), tags = $('tags'), bar = $('bar'), btn = $('submit'); let asins = [], busy = false;
+  const MAX = 10, input = $('asin'), tags = $('tags'), bar = $('bar'); let asins = [], busy = false;
   const picked = name => document.querySelector(`input[name=${name}]:checked`).value;
   function draw() {
     tags.querySelectorAll('.tag').forEach(x => x.remove());
@@ -17,10 +19,7 @@
       x.onclick = () => { asins = asins.filter(v => v !== a); draw(); say(''); input.focus(); };
       t.append(x); tags.insertBefore(t, input);
     });
-    input.placeholder = asins.length ? '' : '输入 ASIN，按空格或回车添加';
     $('count').textContent = `${asins.length}/${MAX}`;
-    const n = Number(picked('target'));
-    $('total').textContent = asins.length ? `最多分析 ${n * asins.length} 条评论` : `每个 ASIN 最多分析 ${n} 条评论`;
   }
   // 把文字拆开加进去；加不了的留在框里并说明原因。全部加成功返回 true
   function commit(text) {
@@ -44,35 +43,63 @@
     if (ev.key === 'Backspace' && !input.value && asins.length) { asins.pop(); draw(); say(''); }
   };
   tags.onclick = ev => { if (ev.target === tags) input.focus(); };
-  document.querySelectorAll('.opts input').forEach(x => { x.onchange = draw; });
 
-  $('form').onsubmit = async ev => {
-    ev.preventDefault(); if (busy) return;
+  // ---- 点"分析"先弹窗确认：勾商品、选条数和来源，点"开始分析"才提交 ----
+  const dlg = $('dlg'), go = $('go'); let chosen = new Set();
+  function drawDlg() {
+    const n = chosen.size, target = Number(picked('target'));
+    $('picked').textContent = `${n}/${asins.length} 已选择`;
+    $('all').checked = n === asins.length; $('all').indeterminate = n > 0 && n < asins.length;
+    $('goods').querySelectorAll('input').forEach(x => { x.checked = chosen.has(x.value); });
+    $('hint').textContent = `（建议 200 条，太旧的评论参考价值有限；已选 ${n} 个，最多 ${n * target} 条）`;
+    $('cost').textContent = n ? `本次最多分析 ${n * target} 条评论（${n} 个 ASIN × ${target} 条）` : '请至少选 1 个商品';
+    go.disabled = busy || !n; go.textContent = busy ? '提交中…' : '开始分析'; $('cancel').disabled = $('dlg-x').disabled = busy;
+  }
+  $('form').onsubmit = ev => {
+    ev.preventDefault(); if (dlg.open) return;
     if (input.value.trim() && !commit(input.value)) return input.focus();
     if (!asins.length) { bar.classList.add('bad'); say('请先添加至少 1 个 ASIN'); return input.focus(); }
-    busy = true; btn.disabled = true; btn.textContent = '提交中…'; say('');
+    say(''); say('', '', 'dlg-msg'); chosen = new Set(asins);
+    $('dlg-title').textContent = `包含 ${asins.length} 个商品`; $('dlg-site').textContent = $('country').selectedOptions[0].textContent;
+    $('goods').replaceChildren(...asins.map(a => {
+      const l = el('label', undefined, 'good'), c = el('input'); c.type = 'checkbox'; c.value = a;
+      c.onchange = () => { c.checked ? chosen.add(a) : chosen.delete(a); drawDlg(); };
+      l.append(c, el('span', a)); return l;
+    }));
+    drawDlg(); dlg.showModal(); go.focus();
+  };
+  $('all').onchange = () => { chosen = new Set($('all').checked ? asins : []); drawDlg(); };
+  $('none').onclick = () => { chosen.clear(); drawDlg(); };
+  dlg.querySelectorAll('input[type=radio]').forEach(x => { x.onchange = drawDlg; });
+  $('cancel').onclick = $('dlg-x').onclick = () => dlg.close();
+  dlg.oncancel = ev => { if (busy) ev.preventDefault(); };
+  go.onclick = async () => {
+    const list = asins.filter(a => chosen.has(a)); if (busy || !list.length) return;
+    busy = true; drawDlg(); say('', '', 'dlg-msg');
     try {
-      const { error } = await db.from('voc_tasks').insert({ id: crypto.randomUUID(), user_id: user.id, asins: asins.join('+'), country: $('country').value, review_target: Number(picked('target')), review_scope: picked('scope'), status: '排队中' });
+      const { error } = await db.from('voc_tasks').insert({ id: crypto.randomUUID(), user_id: user.id, asins: list.join('+'), country: $('country').value, review_target: Number(picked('target')), review_scope: picked('scope'), status: '排队中' });
       if (error) throw error;
-      asins = []; draw(); say('任务已提交，状态会自动更新。', 'ok'); await load();
-    } catch (e) { say('没有提交成功：' + human(e)); }
-    busy = false; btn.disabled = false; btn.textContent = '分析';
+      busy = false; dlg.close(); say('任务已提交，状态会自动更新。', 'ok'); await load();
+    } catch (e) { say('没有提交成功：' + human(e), '', 'dlg-msg'); }
+    busy = false; drawDlg();
   };
 
   // ---- 任务卡片 ----
   const PAGE = 12; let shown = PAGE, loading = false, last = '', active = false;
   const chip = { 排队中: '', 抓评论: 'run', 标注中: 'run', 生成报告: 'run', 完成: 'done', 失败: 'fail' };
-  const time = s => { const d = new Date(s), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+  const p2 = n => String(n).padStart(2, '0');
+  const time = s => { const d = new Date(s); return `${d.getFullYear() === new Date().getFullYear() ? '' : d.getFullYear() + '/'}${d.getMonth() + 1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
   function card(t) {
-    const list = t.asins.split('+'), total = list.length * t.review_target, box = el('article', undefined, 'card'), top = el('div', undefined, 'card-top');
-    const name = el('h3', list.length > 2 ? `${list[0]} 等 ${list.length} 个` : list.join(' + ')); name.title = list.join(' + ');
+    const list = t.asins.split('+'), total = list.length * t.review_target, box = el('article', undefined, 'card task'), top = el('div', undefined, 'card-top');
+    const name = el('h3', list[0]); name.title = list.join(' + '); if (list.length > 1) name.append(el('small', `+${list.length - 1} 个`));
     top.append(name, el('span', t.status, 'chip ' + chip[t.status])); box.append(top);
     const dl = el('dl');
-    for (const [k, v] of [['站点', `${siteName[t.country] || t.country}站 · ${t.review_scope === '含变体' ? '含变体' : '仅本 ASIN'}`], ['目标', `${t.review_target} 条/ASIN`], ['已标注', `${t.labeled_count} / ${total}`], ['提交', time(t.created_at)]]) dl.append(el('dt', k), el('dd', v));
+    for (const [k, v] of [['商品', `${list.length} 个`], ['站点', `${siteName[t.country] || t.country}站 · ${t.review_scope === '含变体' ? '含变体' : '仅本 ASIN'}`], ['目标', `${t.review_target} 条/ASIN`], ['已标注', `${t.labeled_count} / ${total}`], ['提交', time(t.created_at)]]) dl.append(el('dt', k), el('dd', v));
     box.append(dl);
     if (t.status === '失败') box.append(el('p', '失败原因：' + (t.error_message || '没有记录原因'), 'why'));
     if (t.status === '完成') { const a = el('a', '打开报告 →', 'link'); a.href = 'report/?task=' + encodeURIComponent(t.id); box.append(a); }
-    if (chip[t.status] === 'run') { const p = el('progress'); p.max = 100; p.value = t.status === '抓评论' ? 15 : t.status === '标注中' ? 25 + 50 * Math.min(1, t.labeled_count / total) : 85; p.setAttribute('aria-label', '任务进度'); box.append(p); }
+    const pct = { 排队中: 0, 抓评论: 15, 标注中: 25 + 50 * Math.min(1, t.labeled_count / total), 生成报告: 85 }[t.status];
+    if (pct !== undefined) { const p = el('progress'); p.max = 100; p.value = pct; p.setAttribute('aria-label', '任务进度'); box.append(p); }
     return box;
   }
   async function load() {

@@ -8,40 +8,59 @@
 <meta name="robots" content="noindex">
 <title>用户洞察</title>
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="voc.css?v=1">
+<link rel="stylesheet" href="voc.css?v=2">
 </head>
-<body class="boot">
-<header class="nav"><a class="btn small" href="../tool/">← 工具页</a><b>用户洞察</b><span class="grow"></span><span class="who" id="who"></span><button class="btn small" type="button" id="logout">退出登录</button></header>
+<body class="app boot">
+<aside class="side">
+  <div class="brand"><img src="../assets/icon.svg" alt="" width="28" height="28"><b>工作台</b></div>
+  <nav aria-label="工具"><a href="../tool/">关键词作战室</a><a href="./" aria-current="page">用户洞察</a></nav>
+  <details class="acct" id="acct"><summary><span class="avatar" id="avatar" aria-hidden="true"></span><span class="who" id="who"></span></summary>
+    <div class="menu"><p id="who-full"></p><button type="button" id="logout">退出登录</button></div></details>
+</aside>
 <main class="page">
-  <h1>用户洞察</h1>
-  <p class="lead">输入 ASIN，从真实评论里找到产品、体验与增长的下一步。</p>
+  <h1>品牌化用户洞察</h1>
+  <p class="lead">输入 ASIN 自动抓取评论，<strong>逐字并结合语义分析</strong>，生成多维度产品洞察报告。</p>
   <form id="form" novalidate>
     <div class="bar" id="bar">
       <select id="country" aria-label="站点"><option value="US" selected>美国站</option><option value="CA">加拿大站</option><option value="MX">墨西哥站</option><option value="BR">巴西站</option><option value="UK">英国站</option><option value="DE">德国站</option><option value="FR">法国站</option><option value="IT">意大利站</option><option value="ES">西班牙站</option><option value="JP">日本站</option></select>
-      <div class="tags" id="tags"><input id="asin" type="text" aria-label="ASIN" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="输入 ASIN，按空格或回车添加"></div>
+      <div class="tags" id="tags"><input id="asin" type="text" aria-label="ASIN" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="输入 ASIN，按空格或回车添加…"></div>
       <span class="count" id="count">0/10</span>
-      <button class="btn primary" id="submit" type="submit">分析</button>
-    </div>
-    <div class="opts">
-      <fieldset><legend>每个 ASIN 的评论条数</legend><div class="seg">
-        <label><input type="radio" name="target" value="100"><span>100</span></label><label><input type="radio" name="target" value="200" checked><span>200</span></label><label><input type="radio" name="target" value="300"><span>300</span></label><label><input type="radio" name="target" value="500"><span>500</span></label>
-      </div></fieldset>
-      <fieldset><legend>评论范围</legend><div class="seg">
-        <label><input type="radio" name="scope" value="含变体" checked><span>含变体评论</span></label><label><input type="radio" name="scope" value="仅本ASIN"><span>仅本 ASIN</span></label>
-      </div></fieldset>
-      <p class="total" id="total" aria-live="polite"></p>
+      <button class="btn primary" id="open" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>分析</button>
     </div>
     <p class="msg" id="msg" role="status" hidden></p>
   </form>
   <ul class="dims" aria-label="分析的八个维度"><li>功能价值</li><li>产品使用对象</li><li>体验价值</li><li>场景</li><li>保障价值</li><li>人群</li><li>购买动机</li><li>未满足需求</li></ul>
+  <section class="intro" aria-label="报告能用来做什么">
+    <div class="card"><span class="ico peach"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M15.5 5.2a3.2 3.2 0 0 1 0 5.6M17.5 14c2.2.7 3.5 2.6 3.5 5"/></svg></span><h3>用户洞察</h3><p>从真实评论里提炼用户画像、购买动机和未满足需求，看清是谁在买、为什么买。</p></div>
+    <div class="card"><span class="ico mint"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M9.5 9.5V20"/></svg></span><h3>产品定义</h3><p>把高频痛点和功能诉求排出先后，给产品开发和选品决策提供依据。</p></div>
+    <div class="card"><span class="ico yellow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9" r="1.6"/><path d="m4.5 17 4.5-4.5 3.5 3.5 2.5-2.5 4.5 4.5"/></svg></span><h3>视觉策划</h3><p>找出用户在意的使用场景和体验卖点，为主图和 A+ 页面定方向。</p></div>
+    <div class="card"><span class="ico cream"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/><path d="M17.5 3.5a2 2 0 0 1 3 3L12.500 14.500 9 15l.5-3.500z"/></svg></span><h3>文案优化</h3><p>直接用用户的原话和高频词，让标题、五点和 ST 更贴近搜索意图。</p></div>
+  </section>
   <div class="head"><h2>分析报告</h2><span class="grow"></span><span class="muted" id="updated"></span><button class="btn small" type="button" id="refresh">刷新</button></div>
   <div class="cards" id="list"></div>
-  <p class="empty" id="empty" hidden>还没有任务，从上面添加 ASIN 开始第一个。</p>
+  <p class="empty" id="empty" hidden>暂无报告，输入 ASIN 开始分析</p>
   <button class="btn small" type="button" id="more" hidden>加载更多</button>
+  <p class="slogan">AI 以品牌化维度逐字分析用户原声</p>
 </main>
+<dialog class="dlg" id="dlg" aria-labelledby="dlg-title">
+  <div class="dlg-head"><div><h2 id="dlg-title"></h2><p class="muted" id="dlg-site"></p></div><button type="button" class="x" id="dlg-x" aria-label="关闭">×</button></div>
+  <div class="dlg-bar"><label class="check"><input type="checkbox" id="all">全选</label><button type="button" class="plain" id="none">清空</button><span class="grow"></span><b id="picked"></b></div>
+  <div class="goods" id="goods"></div>
+  <div class="dlg-foot">
+    <fieldset><legend>每个 ASIN 分析下方指定条数 <small id="hint"></small></legend><div class="pick">
+      <label><input type="radio" name="target" value="100"><span>100 条</span></label><label><input type="radio" name="target" value="200" checked><span>200 条<em>推荐</em></span></label><label><input type="radio" name="target" value="300"><span>300 条</span></label><label><input type="radio" name="target" value="500"><span>500 条</span></label>
+    </div></fieldset>
+    <fieldset><legend>评论来源</legend><div class="pick two">
+      <label><input type="radio" name="scope" value="含变体" checked><span><b>含变体评论<em>默认</em></b><small>评论不足时用同族变体补足</small></span></label><label><input type="radio" name="scope" value="仅本ASIN"><span><b>仅本 ASIN</b><small>排除变体评论，可能不足指定条数</small></span></label>
+    </div></fieldset>
+    <p class="msg" id="dlg-msg" role="alert" hidden></p>
+    <div class="acts"><button type="button" class="btn" id="cancel">取消</button><button type="button" class="btn primary" id="go">开始分析</button></div>
+    <p class="cost" id="cost" aria-live="polite"></p>
+  </div>
+</dialog>
 <script src="../assets/supabase.js"></script>
 <script src="../assets/config.js"></script>
 <script src="../assets/common.js"></script>
-<script src="index.js?v=1"></script>
+<script src="index.js?v=2"></script>
 </body>
 </html>
