@@ -100,6 +100,8 @@
   }
 
   // ---- 点"分析"先弹窗确认：勾商品、选条数和来源，点"开始分析"才提交 ----
+  const PER_PAGE = 25;        // sorftime 抓评论一页 100 条，实测扣 25 次；仅本 ASIN 最多翻三倍页数去凑
+  const most = n => n * Math.ceil(Number(picked('target')) / 100) * (picked('scope') === '仅本ASIN' ? 3 : 1) * PER_PAGE;
   const dlg = $('dlg'), go = $('go'); let chosen = new Set(), round = 0;
   function drawDlg() {
     const n = chosen.size, target = Number(picked('target'));
@@ -107,7 +109,7 @@
     $('all').checked = n === asins.length; $('all').indeterminate = n > 0 && n < asins.length;
     $('goods').querySelectorAll('input').forEach(x => { x.checked = chosen.has(x.value); });
     $('hint').textContent = `（建议 200 条，太旧的评论参考价值有限；已选 ${n} 个，最多 ${n * target} 条）`;
-    $('cost').textContent = n ? `本次最多分析 ${n * target} 条评论（${n} 个 ASIN × ${target} 条）` : '请至少选 1 个商品';
+    $('cost').textContent = n ? `本次最多分析 ${n * target} 条评论（${n} 个 ASIN × ${target} 条），最多扣 sorftime ${most(n)} 次；7 天内抓过的不重复扣` : '请至少选 1 个商品';
     go.disabled = busy || !n; go.textContent = busy ? '提交中…' : '开始分析'; $('cancel').disabled = $('dlg-x').disabled = busy;
   }
   $('form').onsubmit = ev => {
@@ -154,7 +156,7 @@
   const p2 = n => String(n).padStart(2, '0');
   const time = s => { const d = new Date(s); return `${d.getFullYear() === new Date().getFullYear() ? '' : d.getFullYear() + '/'}${d.getMonth() + 1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
   function card(t) {
-    const list = t.asins.split('+'), total = list.length * t.review_target, art = el('article', undefined, 'card task'), pic = el('span', undefined, 'pic'), box = el('div', undefined, 'task-body'), src = pics.get(keyOf(t.country, list[0])), top = el('div', undefined, 'card-top');
+    const list = t.asins.split('+'), total = t.review_count ?? list.length * t.review_target, art = el('article', undefined, 'card task'), pic = el('span', undefined, 'pic'), box = el('div', undefined, 'task-body'), src = pics.get(keyOf(t.country, list[0])), top = el('div', undefined, 'card-top');
     const name = el('h3', list[0]); name.title = list.join(' + '); if (list.length > 1) name.append(el('small', `+${list.length - 1} 个`));
     if (src) { const i = el('img'); i.alt = ''; i.onerror = () => i.remove(); i.src = src; pic.append(i); }
     art.append(pic, box); top.append(name, el('span', t.status, 'chip ' + chip[t.status])); box.append(top);
@@ -163,7 +165,7 @@
     box.append(dl);
     if (t.status === '失败') box.append(el('p', '失败原因：' + (t.error_message || '没有记录原因'), 'why'));
     if (t.status === '完成') { const a = el('a', '打开报告 →', 'link'); a.href = 'report/?task=' + encodeURIComponent(t.id); box.append(a); }
-    const pct = { 排队中: 0, 抓评论: 15, 标注中: 25 + 50 * Math.min(1, t.labeled_count / total), 生成报告: 85 }[t.status];
+    const pct = { 排队中: 0, 抓评论: 15, 标注中: 25 + 50 * Math.min(1, t.labeled_count / (total || 1)), 生成报告: 85 }[t.status];
     if (pct !== undefined) { const p = el('progress'); p.max = 100; p.value = pct; p.setAttribute('aria-label', '任务进度'); box.append(p); }
     return art;
   }
@@ -177,7 +179,7 @@
   async function load() {
     if (loading) return; loading = true;
     try {
-      const { data, error } = await db.from('voc_tasks').select('id,asins,country,review_target,review_scope,status,labeled_count,error_message,created_at').order('created_at', { ascending: false }).range(0, shown);
+      const { data, error } = await db.from('voc_tasks').select('*').order('created_at', { ascending: false }).range(0, shown);
       if (error) throw error;
       try { await loadPics(data); } catch { /* 图拿不到不影响列表 */ }
       const now = JSON.stringify([shown, data, data.map(t => pics.get(keyOf(t.country, t.asins.split('+')[0])))]);
