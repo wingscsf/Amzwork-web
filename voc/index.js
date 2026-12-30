@@ -21,11 +21,15 @@
     });
     $('count').textContent = `${asins.length}/${MAX}`;
   }
+  // 分隔符含看不见的零宽字符；几个 ASIN 粘在一起、中间没有分隔时，按 10 位一个切开
+  const SEP = /[\s,，;；+、\u200b-\u200d\u2060\ufeff]+/, ONE = /^B0[A-Z0-9]{8}$/;
+  const clean = v => v.normalize('NFKC').toUpperCase();
+  const cut = v => { const c = v.length % 10 ? null : v.match(/.{10}/g); return c && c.every(x => ONE.test(x)) ? c : [v]; };
   // 把文字拆开加进去；加不了的留在框里并说明原因。全部加成功返回 true
   function commit(text) {
     const left = [], why = new Set();
-    for (const v of text.normalize('NFKC').toUpperCase().split(/[\s,;+、]+/).filter(Boolean)) {
-      if (!/^B0[A-Z0-9]{8}$/.test(v)) { left.push(v); why.add(`${v.slice(0, 20)} 不是 ASIN：要 10 位、以 B0 开头，只有字母和数字`); }
+    for (const v of clean(text).split(SEP).filter(Boolean).flatMap(cut)) {
+      if (!ONE.test(v)) { left.push(v); why.add(`${v.slice(0, 20)} 不是 ASIN：要 10 位、以 B0 开头，只有字母和数字`); }
       else if (asins.includes(v)) why.add(`${v} 已经加过了，没有重复添加`);
       else if (asins.length >= MAX) { left.push(v); why.add(`最多 ${MAX} 个 ASIN，多出来的没有添加`); }
       else asins.push(v);
@@ -33,10 +37,15 @@
     input.value = left.join(' '); bar.classList.toggle('bad', left.length > 0); draw(); say([...why].join('；'));
     return !why.size;
   }
-  input.oninput = ev => { if (ev.isComposing) return; bar.classList.remove('bad'); if (/[\s,，;；+、]/.test(input.value.trimStart())) commit(input.value); else { input.value = input.value.trimStart(); say(''); } };
-  input.addEventListener('compositionend', () => { if (/[\s,，;；+、]/.test(input.value)) commit(input.value); });
+  // 有分隔符、或者已经凑满完整的 ASIN，就立刻变成标签
+  const typed = () => {
+    const v = input.value.trimStart(); bar.classList.remove('bad');
+    if (SEP.test(v) || ONE.test(cut(clean(v))[0])) commit(v); else { input.value = v; say(''); }
+  };
+  input.oninput = ev => { if (!ev.isComposing) typed(); };
+  input.addEventListener('compositionend', typed);
   // 单行输入框会吃掉换行，从表格复制的一整列要在这里拆
-  input.onpaste = ev => { const t = (ev.clipboardData?.getData('text') || '').trim(); if (/[\s,，;；+、]/.test(t)) { ev.preventDefault(); commit(input.value + ' ' + t); } };
+  input.onpaste = ev => { const t = (ev.clipboardData?.getData('text') || '').trim(); if (SEP.test(t)) { ev.preventDefault(); commit(input.value + ' ' + t); } };
   input.onkeydown = ev => {
     if (ev.isComposing) return;
     if (ev.key === 'Enter') { ev.preventDefault(); if (input.value.trim()) commit(input.value); }
